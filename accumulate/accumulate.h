@@ -17,9 +17,9 @@ struct accumulate_block
 
 // ---------------- PARALLEL VERSION ----------------
 template<typename Iterator, typename T>
-T parallel_accumulate(Iterator first, Iterator last, T init, unsigned long& used_threads)
+T parallel_accumulate(Iterator first, Iterator last, T init, std::size_t& used_threads)
 {
-    unsigned long const length = std::distance(first, last);
+    const std::size_t length = std::distance(first, last);
 
     if (!length)
     {
@@ -27,30 +27,29 @@ T parallel_accumulate(Iterator first, Iterator last, T init, unsigned long& used
         return init;
     }
 
-    unsigned long const min_per_thread = 25;
-    unsigned long const max_threads =
+    const std::size_t min_per_thread = 25;
+    const std::size_t max_threads =
         (length + min_per_thread - 1) / min_per_thread;
 
 
     std::size_t hardware_threads = std::thread::hardware_concurrency();
     if (hardware_threads == 0) hardware_threads = 2;
 
-    // HARD CAP (important!)
     hardware_threads = std::min(hardware_threads, std::size_t(16));
 
-    unsigned long const num_threads =
+    const std::size_t num_threads =
         std::min(hardware_threads != 0 ? hardware_threads : 2, max_threads);
 
     used_threads = num_threads;
 
-    unsigned long const block_size = length / num_threads;
+    const std::size_t block_size = length / num_threads;
 
     std::vector<T> results(num_threads);
     std::vector<std::thread> threads(num_threads - 1);
 
     Iterator block_start = first;
 
-    for (unsigned long i = 0; i < (num_threads - 1); ++i)
+    for (std::size_t i = 0; i < (num_threads - 1); ++i)
     {
         Iterator block_end = block_start;
         std::advance(block_end, block_size);
