@@ -31,8 +31,12 @@ T parallel_accumulate(Iterator first, Iterator last, T init, unsigned long& used
     unsigned long const max_threads =
         (length + min_per_thread - 1) / min_per_thread;
 
-    unsigned long const hardware_threads =
-        std::thread::hardware_concurrency();
+
+    std::size_t hardware_threads = std::thread::hardware_concurrency();
+    if (hardware_threads == 0) hardware_threads = 2;
+
+    // HARD CAP (important!)
+    hardware_threads = std::min(hardware_threads, std::size_t(16));
 
     unsigned long const num_threads =
         std::min(hardware_threads != 0 ? hardware_threads : 2, max_threads);
